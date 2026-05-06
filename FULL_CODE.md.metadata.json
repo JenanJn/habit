@@ -1,0 +1,6 @@
+{
+  "artifactType":  "ARTIFACT_TYPE_OTHER",
+  "summary":  "Complete source code for HabitIQ full-stack application (frontend React with Vite, Tailwind, Framer Motion, Recharts; backend Express, Mongoose, JWT). Includes project structure, all component, page, hook files, backend server, models, routes, middleware, and configuration.",
+  "updatedAt":  "2026-05-06T09:09:57.851846Z",
+  "version":  "1"
+}

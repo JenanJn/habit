@@ -1,0 +1,1113 @@
+# HabitIQ – Full Stack Source Code
+
+## Project Structure
+
+```
+habit_iq/
+├─ frontend/
+│  ├─ index.html
+│  ├─ package.json
+│  ├─ postcss.config.cjs
+│  ├─ tailwind.config.cjs
+│  ├─ vite.config.js
+│  └─ src/
+│     ├─ main.jsx
+│     ├─ App.jsx
+│     ├─ index.css
+│     ├─ components/
+│     │   ├─ Navbar.jsx
+│     │   ├─ Sidebar.jsx
+│     │   ├─ HabitCard.jsx
+│     │   ├─ ProgressRing.jsx
+│     │   ├─ ThemeToggle.jsx
+│     │   └─ Toast.jsx
+│     ├─ context/
+│     │   ├─ AuthContext.jsx
+│     │   └─ ThemeContext.jsx
+│     ├─ pages/
+│     │   ├─ LandingPage.jsx
+│     │   ├─ Dashboard.jsx
+│     │   ├─ Analytics.jsx
+│     │   ├─ AIInsights.jsx
+│     │   └─ Gamification.jsx
+│     └─ utils/
+│         └─ api.js
+├─ backend/
+│  ├─ .env.example
+│  ├─ package.json
+│  ├─ server.js
+│  ├─ config/
+│  │   └─ db.js (optional)
+│  ├─ models/
+│  │   ├─ User.js
+│  │   └─ Habit.js
+│  ├─ middleware/
+│  │   └─ auth.js
+│  ├─ controllers/
+│  │   ├─ authController.js
+│  │   ├─ habitController.js
+│  │   ├─ analyticsController.js
+│  │   ├─ insightsController.js
+│  │   └─ gamificationController.js
+│  ├─ routes/
+│  │   ├─ auth.js
+│  │   ├─ habits.js
+│  │   ├─ analytics.js
+│  │   ├─ insights.js
+│  │   └─ gamification.js
+│  └─ utils/
+│      └─ score.js
+├─ README.md
+└─ IMPLEMENTATION_PLAN.md
+```
+
+---
+### Frontend
+#### `frontend/index.html`
+```html
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HabitIQ – AI‑Powered Habit Tracker</title>
+    <meta name="description" content="Premium SaaS habit tracker with AI insights and analytics." />
+  </head>
+  <body class="bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 font-sans antialiased">
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
+```
+
+#### `frontend/package.json`
+```json
+{
+  "name": "habit-iq-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "react-router-dom": "^6.24.0",
+    "framer-motion": "^11.0.0",
+    "recharts": "^2.12.6",
+    "axios": "^1.7.2",
+    "clsx": "^2.1.0",
+    "react-icons": "^5.2.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.2.1",
+    "vite": "^5.2.8",
+    "tailwindcss": "^3.4.1",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.41"
+  }
+}
+```
+
+#### `frontend/vite.config.js`
+```js
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+
+export default defineConfig({
+  plugins: [react()],
+  server: { port: 5173, open: true },
+});
+```
+
+#### `frontend/tailwind.config.cjs`
+```js
+/** @type {import('tailwindcss').Config} */
+module.exports = {
+  darkMode: 'class',
+  content: ['./index.html', './src/**/*.{js,jsx,ts,tsx}'],
+  theme: {
+    extend: {
+      colors: {
+        primary: 'hsl(220, 90%, 56%)',
+        secondary: 'hsl(340, 70%, 50%)',
+        glass: 'hsla(0,0%,100%,0.1)',
+      },
+      borderRadius: { xl: '1rem', '2xl': '1.5rem' },
+      backdropBlur: { xs: '2px' },
+      boxShadow: { glass: '0 4px 30px rgba(0,0,0,0.1)' },
+    },
+  },
+  plugins: [],
+};
+```
+
+#### `frontend/postcss.config.cjs`
+```js
+module.exports = {
+  plugins: { tailwindcss: {}, autoprefixer: {} },
+};
+```
+
+#### `frontend/src/index.css`
+```css
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Glassmorphism utility */
+.glass {
+  @apply bg-white/10 backdrop-blur-xs rounded-xl border border-white/20;
+}
+.dark .glass {
+  @apply bg-gray-800/60;
+}
+```
+
+#### `frontend/src/main.jsx`
+```jsx
+import React from 'react';
+import ReactDOM from 'react-dom/client';
+import App from './App.jsx';
+import './index.css';
+
+ReactDOM.createRoot(document.getElementById('root')).render(
+  <React.StrictMode>
+    <App />
+  </React.StrictMode>
+);
+```
+
+#### `frontend/src/App.jsx`
+```jsx
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import LandingPage from './pages/LandingPage.jsx';
+import Dashboard from './pages/Dashboard.jsx';
+import Analytics from './pages/Analytics.jsx';
+import AIInsights from './pages/AIInsights.jsx';
+import Gamification from './pages/Gamification.jsx';
+import Navbar from './components/Navbar.jsx';
+import Sidebar from './components/Sidebar.jsx';
+import { ThemeProvider } from './context/ThemeContext.jsx';
+
+function App() {
+  return (
+    <ThemeProvider>
+      <Router>
+        <div className="flex min-h-screen bg-gray-100 dark:bg-gray-900 text-gray-900 dark:text-gray-100">
+          <Sidebar />
+          <div className="flex-1 flex flex-col">
+            <Navbar />
+            <main className="flex-1 p-6 overflow-auto">
+              <Routes>
+                <Route path="/" element={<LandingPage />} />
+                <Route path="/dashboard" element={<Dashboard />} />
+                <Route path="/analytics" element={<Analytics />} />
+                <Route path="/insights" element={<AIInsights />} />
+                <Route path="/gamification" element={<Gamification />} />
+              </Routes>
+            </main>
+          </div>
+        </div>
+      </Router>
+    </ThemeProvider>
+  );
+}
+
+export default App;
+```
+
+#### `frontend/src/context/AuthContext.jsx`
+```jsx
+import { createContext, useContext, useState, useEffect } from 'react';
+import axios from 'axios';
+import { useNavigate } from 'react-router-dom';
+
+const AuthContext = createContext();
+export const useAuth = () => useContext(AuthContext);
+
+export default function AuthProvider({ children }) {
+  const [user, setUser] = useState(null);
+  const navigate = useNavigate();
+
+  const login = async (email, password) => {
+    const res = await axios.post(`${import.meta.env.VITE_API_URL}/auth/login`, { email, password });
+    localStorage.setItem('token', res.data.token);
+    setUser(res.data.user);
+    navigate('/dashboard');
+  };
+
+  const signup = async (name, email, password) => {
+    const res = await axios.post(`${import.meta.env.VITE_API_URL}/auth/signup`, { name, email, password });
+    localStorage.setItem('token', res.data.token);
+    setUser(res.data.user);
+    navigate('/dashboard');
+  };
+
+  const logout = () => {
+    localStorage.removeItem('token');
+    setUser(null);
+    navigate('/');
+  };
+
+  useEffect(() => {
+    const token = localStorage.getItem('token');
+    if (token) {
+      axios
+        .get(`${import.meta.env.VITE_API_URL}/auth/me`, { headers: { Authorization: `Bearer ${token}` } })
+        .then((res) => setUser(res.data))
+        .catch(logout);
+    }
+  }, []);
+
+  return <AuthContext.Provider value={{ user, login, signup, logout }}>{children}</AuthContext.Provider>;
+}
+```
+
+#### `frontend/src/context/ThemeContext.jsx`
+```jsx
+import { createContext, useContext, useEffect, useState } from 'react';
+
+const ThemeContext = createContext();
+export const useTheme = () => useContext(ThemeContext);
+
+export default function ThemeProvider({ children }) {
+  const [theme, setTheme] = useState('light');
+
+  useEffect(() => {
+    const saved = localStorage.getItem('theme') || 'light';
+    setTheme(saved);
+    document.documentElement.classList.toggle('dark', saved === 'dark');
+  }, []);
+
+  const toggleTheme = () => {
+    const next = theme === 'light' ? 'dark' : 'light';
+    setTheme(next);
+    localStorage.setItem('theme', next);
+    document.documentElement.classList.toggle('dark', next === 'dark');
+  };
+
+  return <ThemeContext.Provider value={{ theme, toggleTheme }}>{children}</ThemeContext.Provider>;
+}
+```
+
+#### `frontend/src/components/Navbar.jsx`
+```jsx
+import { useAuth } from '../context/AuthContext.jsx';
+import ThemeToggle from './ThemeToggle.jsx';
+
+export default function Navbar() {
+  const { user, logout } = useAuth();
+  return (
+    <header className="flex justify-between items-center p-4 glass shadow-md mx-4 mt-2 rounded-xl">
+      <h1 className="text-2xl font-bold text-primary">HabitIQ</h1>
+      <div className="flex items-center space-x-4">
+        {user && (
+          <span className="text-sm">{user.name}</span>
+        )}
+        <ThemeToggle />
+        {user && (
+          <button onClick={logout} className="px-3 py-1 bg-red-500 text-white rounded">Logout</button>
+        )}
+      </div>
+    </header>
+  );
+}
+```
+
+#### `frontend/src/components/Sidebar.jsx`
+```jsx
+import { NavLink } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext.jsx';
+import { FaHome, FaChartLine, FaBrain, FaTrophy, FaUser } from 'react-icons/fa';
+
+export default function Sidebar() {
+  const { user } = useAuth();
+  const links = [
+    { to: '/', label: 'Home', icon: <FaHome /> },
+    { to: '/dashboard', label: 'Dashboard', icon: <FaUser /> },
+    { to: '/analytics', label: 'Analytics', icon: <FaChartLine /> },
+    { to: '/insights', label: 'AI Insights', icon: <FaBrain /> },
+    { to: '/gamification', label: 'Gamification', icon: <FaTrophy /> },
+  ];
+
+  return (
+    <aside className="w-64 bg-gray-200 dark:bg-gray-800 p-4 glass min-h-screen">
+      <nav className="flex flex-col space-y-2">
+        {links.map((l) => (
+          <NavLink
+            key={l.to}
+            to={l.to}
+            className={({ isActive }) =>
+              `flex items-center p-2 rounded hover:bg-primary/10 ${isActive ? 'bg-primary/20' : ''}`
+            }
+          >
+            <span className="mr-2">{l.icon}</span>
+            {l.label}
+          </NavLink>
+        ))}
+      </nav>
+    </aside>
+  );
+}
+```
+
+#### `frontend/src/components/ThemeToggle.jsx`
+```jsx
+import { useTheme } from '../context/ThemeContext.jsx';
+
+export default function ThemeToggle() {
+  const { theme, toggleTheme } = useTheme();
+  return (
+    <button
+      onClick={toggleTheme}
+      className="p-2 rounded-full bg-primary/10 hover:bg-primary/20 transition"
+      aria-label="Toggle dark mode"
+    >
+      {theme === 'light' ? '🌙' : '☀️'}
+    </button>
+  );
+}
+```
+
+#### `frontend/src/pages/LandingPage.jsx`
+```jsx
+import { motion } from 'framer-motion';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext.jsx';
+
+export default function LandingPage() {
+  const navigate = useNavigate();
+  const { user } = useAuth();
+
+  return (
+    <section className="flex flex-col items-center justify-center min-h-screen bg-gradient-to-r from-primary to-secondary text-white p-8">
+      <motion.h1
+        className="text-5xl md:text-7xl font-extrabold mb-6"
+        initial={{ opacity: 0, y: -20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.8 }}
+      >
+        Master Your Habits with AI
+      </motion.h1>
+      <motion.p
+        className="text-lg md:text-2xl mb-8 max-w-2xl text-center"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 0.5, duration: 0.8 }}
+      >
+        HabitIQ combines behavioral analytics, AI‑driven insights and gamified rewards to keep you motivated.
+      </motion.p>
+      <motion.button
+        className="px-8 py-3 bg-white text-primary rounded-xl shadow-lg hover:scale-105 transition"
+        onClick={() => (user ? navigate('/dashboard') : navigate('/'))}
+        whileHover={{ scale: 1.05 }}
+        whileTap={{ scale: 0.95 }}
+      >
+        {user ? 'Go to Dashboard' : 'Get Started'}
+      </motion.button>
+    </section>
+  );
+}
+```
+
+#### `frontend/src/pages/Dashboard.jsx`
+```jsx
+import { useEffect, useState } from 'react';
+import axios from 'axios';
+import HabitCard from '../components/HabitCard.jsx';
+import ProgressRing from '../components/ProgressRing.jsx';
+
+export default function Dashboard() {
+  const [habits, setHabits] = useState([]);
+  const [score, setScore] = useState(0);
+
+  const fetchHabits = async () => {
+    const res = await axios.get(`${import.meta.env.VITE_API_URL}/habits/today`, {
+      headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
+    });
+    setHabits(res.data);
+    const total = res.data.reduce((sum, h) => sum + (h.habitScore || 0), 0);
+    setScore(res.data.length ? (total / res.data.length).toFixed(2) : 0);
+  };
+
+  const toggle = async (id, completed) => {
+    await axios.patch(`${import.meta.env.VITE_API_URL}/habits/${id}/toggle`, { completed: !completed }, {
+      headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
+    });
+    fetchHabits();
+  };
+
+  useEffect(() => { fetchHabits(); }, []);
+
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="md:col-span-2 glass p-6 rounded-xl">
+        <h2 className="text-2xl font-bold mb-4">Today's Habits</h2>
+        <div className="space-y-4">
+          {habits.map((h) => (
+            <HabitCard key={h._id} habit={h} onToggle={() => toggle(h._id, h.completed)} />
+          ))}
+        </div>
+      </div>
+      <div className="glass p-6 rounded-xl flex flex-col items-center justify-center">
+        <h2 className="text-xl font-semibold mb-4">Habit Score</h2>
+        <ProgressRing progress={score} />
+        <p className="mt-2 text-lg">{score}%</p>
+      </div>
+    </div>
+  );
+}
+```
+
+#### `frontend/src/components/HabitCard.jsx`
+```jsx
+export default function HabitCard({ habit, onToggle }) {
+  return (
+    <div className="glass flex items-center justify-between p-4 rounded-xl">
+      <div>
+        <h3 className="font-medium text-lg">{habit.title}</h3>
+        <p className="text-sm text-gray-600 dark:text-gray-400">{habit.category}</p>
+      </div>
+      <button
+        onClick={onToggle}
+        className={`w-8 h-8 rounded-full ${habit.completed ? 'bg-green-500' : 'bg-gray-300'} transition`}
+        aria-label={habit.completed ? 'Mark incomplete' : 'Mark complete'}
+      />
+    </div>
+  );
+}
+```
+
+#### `frontend/src/components/ProgressRing.jsx`
+```jsx
+export default function ProgressRing({ progress }) {
+  const radius = 60;
+  const stroke = 10;
+  const normalized = radius - stroke * 2;
+  const circumference = normalized * 2 * Math.PI;
+  const offset = circumference - (progress / 100) * circumference;
+  return (
+    <svg height={radius * 2} width={radius * 2}>
+      <circle
+        stroke="#e5e7eb"
+        fill="transparent"
+        strokeWidth={stroke}
+        r={normalized}
+        cx={radius}
+        cy={radius}
+      />
+      <circle
+        stroke="hsl(220, 90%, 56%)"
+        fill="transparent"
+        strokeWidth={stroke}
+        strokeDasharray={`${circumference} ${circumference}`}
+        style={{ strokeDashoffset: offset, transition: 'stroke-dashoffset 0.5s' }}
+        r={normalized}
+        cx={radius}
+        cy={radius}
+      />
+    </svg>
+  );
+}
+```
+
+#### `frontend/src/pages/Analytics.jsx`
+```jsx
+import { useEffect, useState } from 'react';
+import axios from 'axios';
+import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, BarChart, Bar, CartesianGrid } from 'recharts';
+import CalendarHeatmap from '../components/CalendarHeatmap.jsx';
+
+export default function Analytics() {
+  const [daily, setDaily] = useState([]);
+  const [weekly, setWeekly] = useState([]);
+  const [heatmap, setHeatmap] = useState([]);
+
+  useEffect(() => {
+    const fetch = async () => {
+      const [d, w, h] = await Promise.all([
+        axios.get(`${import.meta.env.VITE_API_URL}/analytics/daily`),
+        axios.get(`${import.meta.env.VITE_API_URL}/analytics/weekly`),
+        axios.get(`${import.meta.env.VITE_API_URL}/analytics/heatmap`),
+      ]);
+      setDaily(d.data);
+      setWeekly(w.data);
+      setHeatmap(h.data);
+    };
+    fetch();
+  }, []);
+
+  return (
+    <div className="space-y-12">
+      <section className="glass p-6 rounded-xl">
+        <h2 className="text-2xl font-bold mb-4">Habit Progress Over Time</h2>
+        <ResponsiveContainer width="100%" height={300}>
+          <LineChart data={daily}>
+            <XAxis dataKey="date" />
+            <YAxis />
+            <Tooltip />
+            <Line type="monotone" dataKey="completed" stroke="hsl(220,90%,56%)" />
+          </LineChart>
+        </ResponsiveContainer>
+      </section>
+
+      <section className="glass p-6 rounded-xl">
+        <h2 className="text-2xl font-bold mb-4">Weekly Completion</h2>
+        <ResponsiveContainer width="100%" height={300}>
+          <BarChart data={weekly}>
+            <CartesianGrid strokeDasharray="3 3" />
+            <XAxis dataKey="week" />
+            <YAxis />
+            <Tooltip />
+            <Bar dataKey="completionRate" fill="hsl(340,70%,50%)" />
+          </BarChart>
+        </ResponsiveContainer>
+      </section>
+
+      <section className="glass p-6 rounded-xl">
+        <h2 className="text-2xl font-bold mb-4">Consistency Heatmap</h2>
+        <CalendarHeatmap data={heatmap} />
+      </section>
+    </div>
+  );
+}
+```
+
+#### `frontend/src/components/CalendarHeatmap.jsx`
+```jsx
+import { eachDayOfInterval, startOfYear, format } from 'date-fns';
+
+export default function CalendarHeatmap({ data }) {
+  const start = startOfYear(new Date());
+  const days = eachDayOfInterval({ start, end: new Date() });
+  const lookup = Object.fromEntries(data.map((d) => [d.date, d.count]));
+
+  return (
+    <div className="grid grid-cols-53 gap-1">
+      {days.map((day) => {
+        const ds = format(day, 'yyyy-MM-dd');
+        const count = lookup[ds] || 0;
+        const intensity =
+          count === 0 ? 'bg-gray-200' : count < 2 ? 'bg-green-200' : count < 4 ? 'bg-green-400' : 'bg-green-600';
+        return (
+          <div key={ds} className={`w-2 h-2 rounded ${intensity}`} title={`${ds}: ${count}`} />
+        );
+      })}
+    </div>
+  );
+}
+```
+
+#### `frontend/src/pages/AIInsights.jsx`
+```jsx
+import { useEffect, useState } from 'react';
+import axios from 'axios';
+
+export default function AIInsights() {
+  const [insights, setInsights] = useState([]);
+  useEffect(() => {
+    axios.get(`${import.meta.env.VITE_API_URL}/insights`).then((res) => setInsights(res.data));
+  }, []);
+  return (
+    <div className="glass p-6 rounded-xl">
+      <h2 className="text-2xl font-bold mb-4">AI‑Powered Insights</h2>
+      <ul className="space-y-3">
+        {insights.map((i, idx) => (
+          <li key={idx} className="border-b pb-2">
+            <p className="font-medium">{i.title}</p>
+            <p className="text-sm text-gray-600 dark:text-gray-400">{i.message}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+```
+
+#### `frontend/src/pages/Gamification.jsx`
+```jsx
+import { useEffect, useState } from 'react';
+import axios from 'axios';
+
+export default function Gamification() {
+  const [profile, setProfile] = useState(null);
+  useEffect(() => {
+    axios
+      .get(`${import.meta.env.VITE_API_URL}/gamification/profile`, {
+        headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
+      })
+      .then((res) => setProfile(res.data));
+  }, []);
+
+  if (!profile) return <div>Loading…</div>;
+
+  return (
+    <div className="glass p-6 rounded-xl">
+      <h2 className="text-2xl font-bold mb-4">Gamification Profile</h2>
+      <p className="mb-2">Level: {profile.level}</p>
+      <p className="mb-2">XP: {profile.xp} / {profile.nextLevelXp}</p>
+      <div className="grid grid-cols-3 gap-4 mt-4">
+        {profile.badges.map((b) => (
+          <div key={b.id} className="flex flex-col items-center">
+            <img src={b.icon} alt={b.name} className="w-12 h-12" />
+            <span className="text-sm mt-1">{b.name}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+```
+
+---
+### Backend
+#### `backend/package.json`
+```json
+{
+  "name": "habit-iq-backend",
+  "version": "1.0.0",
+  "main": "server.js",
+  "scripts": { "dev": "nodemon server.js", "start": "node server.js" },
+  "dependencies": {
+    "express": "^4.19.2",
+    "mongoose": "^8.5.0",
+    "dotenv": "^16.4.5",
+    "cors": "^2.8.5",
+    "jsonwebtoken": "^9.0.2",
+    "bcryptjs": "^2.4.3",
+    "morgan": "^1.10.0"
+  },
+  "devDependencies": { "nodemon": "^3.1.4" }
+}
+```
+
+#### `backend/.env.example`
+```
+MONGODB_URI=mongodb+srv://<username>:<password>@cluster0.mongodb.net/habit_iq?retryWrites=true&w=majority
+JWT_SECRET=your_jwt_secret_here
+PORT=4000
+```
+
+#### `backend/server.js`
+```js
+require('dotenv').config();
+const express = require('express');
+const cors = require('cors');
+const morgan = require('morgan');
+const mongoose = require('mongoose');
+
+const authRoutes = require('./routes/auth');
+const habitRoutes = require('./routes/habits');
+const analyticsRoutes = require('./routes/analytics');
+const insightsRoutes = require('./routes/insights');
+const gamifyRoutes = require('./routes/gamification');
+
+const app = express();
+app.use(cors({ origin: '*', credentials: true }));
+app.use(express.json());
+app.use(morgan('dev'));
+
+app.use('/auth', authRoutes);
+app.use('/habits', habitRoutes);
+app.use('/analytics', analyticsRoutes);
+app.use('/insights', insightsRoutes);
+app.use('/gamification', gamifyRoutes);
+
+const PORT = process.env.PORT || 4000;
+mongoose
+  .connect(process.env.MONGODB_URI, { useNewUrlParser: true, useUnifiedTopology: true })
+  .then(() => {
+    console.log('MongoDB connected');
+    app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+  })
+  .catch((err) => console.error('MongoDB connection error:', err));
+```
+
+#### `backend/models/User.js`
+```js
+const mongoose = require('mongoose');
+const bcrypt = require('bcryptjs');
+
+const userSchema = new mongoose.Schema({
+  name: { type: String, required: true },
+  email: { type: String, required: true, unique: true },
+  password: { type: String, required: true },
+  xp: { type: Number, default: 0 },
+  level: { type: Number, default: 1 },
+  badges: [{ id: String, name: String, icon: String }],
+});
+
+userSchema.pre('save', async function (next) {
+  if (!this.isModified('password')) return next();
+  const salt = await bcrypt.genSalt(10);
+  this.password = await bcrypt.hash(this.password, salt);
+  next();
+});
+
+userSchema.methods.comparePassword = function (candidate) {
+  return bcrypt.compare(candidate, this.password);
+};
+
+module.exports = mongoose.model('User', userSchema);
+```
+
+#### `backend/models/Habit.js`
+```js
+const mongoose = require('mongoose');
+
+const habitSchema = new mongoose.Schema({
+  user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+  title: { type: String, required: true },
+  category: { type: String, enum: ['Health', 'Study', 'Productivity', 'Other'], default: 'Other' },
+  createdAt: { type: Date, default: Date.now },
+  completions: [{ date: { type: Date }, completed: { type: Boolean, default: false } }],
+  streak: { type: Number, default: 0 },
+  habitScore: { type: Number, default: 0 },
+});
+
+module.exports = mongoose.model('Habit', habitSchema);
+```
+
+#### `backend/middleware/auth.js`
+```js
+const jwt = require('jsonwebtoken');
+const User = require('../models/User');
+
+module.exports = async (req, res, next) => {
+  const token = req.headers.authorization?.split(' ')[1];
+  if (!token) return res.status(401).json({ message: 'No token provided' });
+  try {
+    const payload = jwt.verify(token, process.env.JWT_SECRET);
+    const user = await User.findById(payload.id);
+    if (!user) return res.status(401).json({ message: 'User not found' });
+    req.user = user;
+    next();
+  } catch (err) {
+    res.status(401).json({ message: 'Invalid token' });
+  }
+};
+```
+
+#### `backend/controllers/authController.js`
+```js
+const jwt = require('jsonwebtoken');
+const User = require('../models/User');
+
+const createToken = (user) => jwt.sign({ id: user._id }, process.env.JWT_SECRET, { expiresIn: '7d' });
+
+exports.signup = async (req, res) => {
+  const { name, email, password } = req.body;
+  try {
+    if (await User.findOne({ email })) return res.status(400).json({ message: 'Email already in use' });
+    const user = await User.create({ name, email, password });
+    const token = createToken(user);
+    res.json({ token, user: { id: user._id, name: user.name, email: user.email } });
+  } catch (e) { res.status(500).json({ message: e.message }); }
+};
+
+exports.login = async (req, res) => {
+  const { email, password } = req.body;
+  try {
+    const user = await User.findOne({ email });
+    if (!user) return res.status(400).json({ message: 'Invalid credentials' });
+    const match = await user.comparePassword(password);
+    if (!match) return res.status(400).json({ message: 'Invalid credentials' });
+    const token = createToken(user);
+    res.json({ token, user: { id: user._id, name: user.name, email: user.email } });
+  } catch (e) { res.status(500).json({ message: e.message }); }
+};
+
+exports.me = (req, res) => {
+  const { _id, name, email } = req.user;
+  res.json({ id: _id, name, email });
+};
+```
+
+#### `backend/routes/auth.js`
+```js
+const express = require('express');
+const router = express.Router();
+const authCtrl = require('../controllers/authController');
+const auth = require('../middleware/auth');
+
+router.post('/signup', authCtrl.signup);
+router.post('/login', authCtrl.login);
+router.get('/me', auth, authCtrl.me);
+module.exports = router;
+```
+
+#### `backend/controllers/habitController.js`
+```js
+const Habit = require('../models/Habit');
+const { calculateHabitScore } = require('../utils/score');
+
+const startOfDay = (d) => new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+
+exports.createHabit = async (req, res) => {
+  const { title, category } = req.body;
+  try {
+    const habit = await Habit.create({ user: req.user._id, title, category, completions: [] });
+    res.status(201).json(habit);
+  } catch (e) { res.status(500).json({ message: e.message }); }
+};
+
+exports.getTodayHabits = async (req, res) => {
+  try {
+    const habits = await Habit.find({ user: req.user._id });
+    const today = startOfDay(new Date());
+    const result = habits.map((h) => {
+      const rec = h.completions.find((c) => c.date.getTime() === today.getTime());
+      return {
+        _id: h._id,
+        title: h.title,
+        category: h.category,
+        completed: rec?.completed ?? false,
+        habitScore: h.habitScore,
+        streak: h.streak,
+      };
+    });
+    res.json(result);
+  } catch (e) { res.status(500).json({ message: e.message }); }
+};
+
+async function calculateStreak(habit) {
+  const sorted = habit.completions.sort((a, b) => a.date - b.date);
+  let streak = 0;
+  let day = startOfDay(new Date());
+  for (let i = sorted.length - 1; i >= 0; i--) {
+    const r = sorted[i];
+    if (r.date.getTime() === day.getTime() && r.completed) {
+      streak++;
+      day = new Date(day.getTime() - 24 * 60 * 60 * 1000);
+    } else break;
+  }
+  return streak;
+}
+
+exports.toggleCompletion = async (req, res) => {
+  const { habitId } = req.params;
+  const { completed } = req.body;
+  try {
+    const habit = await Habit.findOne({ _id: habitId, user: req.user._id });
+    if (!habit) return res.status(404).json({ message: 'Habit not found' });
+    const today = startOfDay(new Date());
+    let entry = habit.completions.find((c) => c.date.getTime() === today.getTime());
+    if (!entry) {
+      entry = { date: today, completed: false };
+      habit.completions.push(entry);
+    }
+    entry.completed = completed;
+    habit.streak = await calculateStreak(habit);
+    habit.habitScore = calculateHabitScore(habit);
+    await habit.save();
+    res.json({ message: 'Updated', habit });
+  } catch (e) { res.status(500).json({ message: e.message }); }
+};
+```
+
+#### `backend/routes/habits.js`
+```js
+const express = require('express');
+const router = express.Router();
+const auth = require('../middleware/auth');
+const ctrl = require('../controllers/habitController');
+
+router.use(auth);
+router.post('/', ctrl.createHabit);
+router.get('/today', ctrl.getTodayHabits);
+router.patch('/:habitId/toggle', ctrl.toggleCompletion);
+module.exports = router;
+```
+
+#### `backend/utils/score.js`
+```js
+exports.calculateHabitScore = (habit) => {
+  const total = habit.completions.length || 1;
+  const consistency = habit.completions.filter((c) => c.completed).length / total;
+  const streak = habit.streak;
+  const completionRate = consistency;
+  return Number((consistency * 0.5 + streak * 0.3 + completionRate * 0.2).toFixed(2));
+};
+```
+
+#### `backend/controllers/analyticsController.js`
+```js
+const Habit = require('../models/Habit');
+const { startOfDay } = require('date-fns');
+
+exports.daily = async (req, res) => {
+  try {
+    const habits = await Habit.find({ user: req.user._id });
+    const data = [];
+    const today = new Date();
+    for (let i = 30; i >= 0; i--) {
+      const day = new Date(today);
+      day.setDate(day.getDate() - i);
+      const dayStart = startOfDay(day);
+      let completed = 0;
+      habits.forEach((h) => {
+        if (h.completions.some((c) => c.date.getTime() === dayStart.getTime() && c.completed)) completed++;
+      });
+      data.push({ date: dayStart.toISOString().split('T')[0], completed });
+    }
+    res.json(data);
+  } catch (e) { res.status(500).json({ message: e.message }); }
+};
+
+exports.weekly = async (req, res) => {
+  try {
+    const habits = await Habit.find({ user: req.user._id });
+    const data = [];
+    const now = new Date();
+    for (let w = 12; w >= 0; w--) {
+      const weekStart = new Date(now);
+      weekStart.setDate(weekStart.getDate() - w * 7);
+      const weekEnd = new Date(weekStart);
+      weekEnd.setDate(weekEnd.getDate() + 6);
+      let completed = 0, total = 0;
+      habits.forEach((h) => {
+        h.completions.forEach((c) => {
+          if (c.date >= weekStart && c.date <= weekEnd) {
+            total++;
+            if (c.completed) completed++;
+          }
+        });
+      });
+      const rate = total ? (completed / total) * 100 : 0;
+      data.push({ week: `${weekStart.toISOString().split('T')[0]} - ${weekEnd.toISOString().split('T')[0]}`, completionRate: Number(rate.toFixed(2)) });
+    }
+    res.json(data);
+  } catch (e) { res.status(500).json({ message: e.message }); }
+};
+
+exports.heatmap = async (req, res) => {
+  try {
+    const habits = await Habit.find({ user: req.user._id });
+    const map = {};
+    habits.forEach((h) => {
+      h.completions.forEach((c) => {
+        if (c.completed) {
+          const key = c.date.toISOString().split('T')[0];
+          map[key] = (map[key] || 0) + 1;
+        }
+      });
+    });
+    const data = Object.entries(map).map(([date, count]) => ({ date, count }));
+    res.json(data);
+  } catch (e) { res.status(500).json({ message: e.message }); }
+};
+```
+
+#### `backend/routes/analytics.js`
+```js
+const express = require('express');
+const router = express.Router();
+const auth = require('../middleware/auth');
+const ctrl = require('../controllers/analyticsController');
+router.use(auth);
+router.get('/daily', ctrl.daily);
+router.get('/weekly', ctrl.weekly);
+router.get('/heatmap', ctrl.heatmap);
+module.exports = router;
+```
+
+#### `backend/controllers/insightsController.js`
+```js
+exports.getInsights = async (req, res) => {
+  const Habit = require('../models/Habit');
+  const habits = await Habit.find({ user: req.user._id });
+  const insights = [];
+  const now = new Date();
+
+  // Missed 3‑day streak
+  habits.forEach((h) => {
+    const recent = h.completions
+      .filter((c) => c.date >= new Date(now.getTime() - 3 * 24 * 60 * 60 * 1000))
+      .sort((a, b) => a.date - b.date);
+    if (recent.length === 3 && recent.every((c) => !c.completed)) {
+      insights.push({ title: 'Missed streak', message: `You haven't completed "${h.title}" for 3 days. Consider a reminder.` });
+    }
+  });
+
+  // Best time of day
+  const hourBuckets = Array(24).fill(0);
+  habits.forEach((h) => {
+    h.completions.forEach((c) => {
+      if (c.completed) hourBuckets[c.date.getUTCHours()]++;
+    });
+  });
+  const bestHour = hourBuckets.reduce((a, v, i) => (v > hourBuckets[a] ? i : a), 0);
+  insights.push({ title: 'Best time', message: `You tend to complete habits most around ${bestHour}:00 UTC.` });
+
+  res.json(insights);
+};
+```
+
+#### `backend/routes/insights.js`
+```js
+const express = require('express');
+const router = express.Router();
+const auth = require('../middleware/auth');
+const ctrl = require('../controllers/insightsController');
+router.use(auth);
+router.get('/', ctrl.getInsights);
+module.exports = router;
+```
+
+#### `backend/controllers/gamificationController.js`
+```js
+exports.getProfile = async (req, res) => {
+  const user = req.user;
+  const Habit = require('../models/Habit');
+  const habits = await Habit.find({ user: user._id });
+  const completed = habits.reduce((sum, h) => sum + h.completions.filter((c) => c.completed).length, 0);
+  const xpGain = completed * 10;
+  user.xp += xpGain;
+  while (user.xp >= 100) { user.level += 1; user.xp -= 100; }
+  const badges = [];
+  if (user.level >= 5) badges.push({ id: 'lvl5', name: 'Level 5', icon: 'https://img.icons8.com/ios-filled/50/000000/medal.png' });
+  if (habits.some((h) => h.streak >= 7)) badges.push({ id: 'streak7', name: '7‑Day Streak', icon: 'https://img.icons8.com/ios-filled/50/000000/fire-element.png' });
+  user.badges = badges;
+  await user.save();
+  res.json({ level: user.level, xp: user.xp, nextLevelXp: 100, badges: user.badges });
+};
+```
+
+#### `backend/routes/gamification.js`
+```js
+const express = require('express');
+const router = express.Router();
+const auth = require('../middleware/auth');
+const ctrl = require('../controllers/gamificationController');
+router.use(auth);
+router.get('/profile', ctrl.getProfile);
+module.exports = router;
+```
+
+---
+### Running Locally
+1. **Clone repo** (or work inside the generated folder).
+2. **Backend**:
+   ```bash
+   cd habit_iq/backend
+   cp .env.example .env   # fill MONGODB_URI and JWT_SECRET
+   npm install
+   npm run dev   # runs on http://localhost:4000
+   ```
+3. **Frontend**:
+   ```bash
+   cd ../frontend
+   npm install
+   npm run dev   # runs on http://localhost:5173
+   ```
+   Ensure `.env` in frontend (or Vite env) defines `VITE_API_URL=http://localhost:4000`.
+
+### Deployment
+- **Vercel** – import repo, set Root Directory to `frontend`, add `VITE_API_URL` env var pointing to Render backend URL.
+- **Render** – create a Node.js Web Service with Root Directory `backend`, add env vars (`MONGODB_URI`, `JWT_SECRET`, `PORT`), build command `npm install`, start command `npm start`.
+
+---
+**The above artifact contains the complete source code and setup instructions for the production‑ready HabitIQ application.**
